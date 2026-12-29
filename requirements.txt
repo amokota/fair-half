@@ -1,0 +1,4 @@
+# the page needs nothing; these are for the tests and measurements
+pytest
+numpy
+opencv-python

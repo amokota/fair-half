@@ -1,0 +1,2 @@
+// stdin: JSON list of {file, w, h, taps?} with raw RGBA files -> results
+import { readFileSync } from "node:fs"; import { measure } from "../site/core.js"; console.log(JSON.stringify(JSON.parse(readFileSync(0, "utf8")).map(p => { const r = measure({ w: p.w, h: p.h, data: new Uint8ClampedArray(readFileSync(p.file)) }, { taps: p.taps }); return { problem: r.problem, pieces: r.pieces.map(({ share, area, x, y, solid, contrast }) => ({ share, area, x, y, solid, contrast })) }; })));

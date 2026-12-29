@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fair Half: was the tablet split evenly?</title>
+<meta name="description" content="Take one photo of the pieces of a split tablet and see how much of it each piece is.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <p class="name">Fair Half</p>
+  <h1>Was the tablet split evenly?</h1>
+  <p class="lead">Lay the pieces next to each other on plain paper, take one photo from straight above, and see how much of the tablet each piece is.</p>
+  <div class="row"><label class="btn primary">Take or choose a photo<input type="file" id="file" accept="image/*"></label><button class="btn" id="even">Example: good split</button><button class="btn" id="uneven">Example: bad split</button></div>
+  <p class="quiet">The photo stays on your device. Nothing is sent anywhere.</p>
+</header>
+<main>
+  <section><div id="frame"><canvas id="photo" role="img" aria-label="Your photo with the pieces outlined"></canvas></div><p class="quiet" id="hint">Wrong outline? Press each piece in the photo once.</p><button class="btn" id="again" hidden>Find the pieces by itself again</button></section>
+  <section id="result" aria-live="polite"></section>
+</main>
+<section class="notes">
+  <h2>For a good photo</h2>
+  <ul><li>Use paper whose colour is different from the tablet: white tablets on dark or coloured paper.</li><li>Leave a gap between the pieces. Keep them close to the middle, flat side down.</li><li>Hold the phone straight above, about 30 cm away, without flash.</li></ul>
+  <h2>What it does not know</h2>
+  <ul><li>It compares area, not weight. A piece that is thinner, or has lost powder underneath, weighs less than it looks.</li><li>Some tablets must never be split, for example those that release slowly or have a protective coat. It cannot tell; a pharmacist can.</li><li>It does not say what dose to take.</li></ul>
+</section>
+<script type="module" src="app.js"></script>
+</body>
+</html>
