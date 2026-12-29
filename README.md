@@ -36,7 +36,7 @@ It says so when it cannot tell: pieces that touch, white on white, a piece cut o
 | splits more than 18% off that were called uneven | 99% of 109 |
 | splits less than 12% off that were called uneven | 1% of 195 |
 
-**Real photos.** I found no public photos of split tablets with known sizes. The closest thing is photos of two whole pills with outlines drawn by hand, 589 of them, most in a shiny plastic box full of reflections, which is much harder than paper. There it answered 344 on its own, typically 0.8 points off and nine of ten within 3.6. With both pills pressed it answered 494: 0.8 points, nine of ten within 5.8, and 12% were more than 5 points off. So the advice to use plain paper is serious.
+**Real photos.** I found no public photos of split tablets with known sizes. The closest thing is photos of two whole pills with outlines drawn by hand, 589 of them, most in a shiny plastic box full of reflections, which is much harder than paper. There it answered 344 on its own, typically 0.8 points off and nine of ten within 3.6. With both pills pressed it answered 548: 0.8 points, nine of ten within 3.3, and 4% were more than 5 points off. So the advice to use plain paper is serious.
 
 The first version treated each tablet as one colour. On two-coloured and strongly lit tablets it was up to 14 points wrong. I found that by looking at its worst results, changed step 3, and measured again on newly cut tablets of the same 15 kinds; the table shows that second run. Full output: [reports/final.txt](reports/final.txt).
 

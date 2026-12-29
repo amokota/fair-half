@@ -87,9 +87,18 @@ export function measure(photo, { taps } = {}) {
   let problem = null; if (n === 0) problem = cs.length ? "edge" : "contrast"; else if (n === 1) problem = !taps?.length && cs.some(p => cut(p) && p.px.length > found[0].px.length * .3) ? "edge" : "one"; else if (n > 4) problem = "many"; else if (sum < w * h * .012) problem = "small"; else if (pieces.some(p => p.contrast < 7)) problem = "contrast"; else if (pieces.some(p => p.solid < .88)) problem = "shape"; return { pieces, problem };
 }
 function overlap(a, b) { const s = new Set(a.px); let n = 0; for (const i of b.px) if (s.has(i)) n++; return n / Math.min(a.px.length, b.px.length); }
-function seeded(x, y, P, D, w, h) {
-  const inside = []; const r = Math.max(2, Math.round(Math.min(w, h) * .006)); for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < w && Y < h) inside.push(Y * w + X); } const c = P.map(C => median(inside.map(i => C[i]))), d0 = median(inside.map(i => D[i])); if (d0 < 5) return null;
-  const M = new Uint8Array(w * h); for (let i = 0; i < M.length; i++) { const e = Math.sqrt(.4 * (P[0][i] - c[0]) ** 2 + 1.7 * ((P[1][i] - c[1]) ** 2 + (P[2][i] - c[2]) ** 2)); M[i] = e < D[i] ? 1 : 0; } const p = parts(M, w, h).find(p => p.px.includes(y * w + x)); return p && p.px.length > w * h * .001 && p.px.length < w * h * .4 ? fill(p, w) : null;
+/** The piece under one point: tries looser and looser colour limits and keeps the outline with the sharpest edge all around. */
+function seeded(x, y, P, D, w, h, cs) {
+  const r = Math.max(2, Math.round(Math.min(w, h) * .006)), near = []; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < w && Y < h) near.push(Y * w + X); }
+  const c = P.map(C => median(near.map(i => C[i]))), E = new Float32Array(w * h), max = w * h * .25, min = w * h * .001, seen = new Uint8Array(w * h), q = new Int32Array(w * h); for (let i = 0; i < E.length; i++) E[i] = Math.sqrt(.4 * (P[0][i] - c[0]) ** 2 + 1.7 * ((P[1][i] - c[1]) ** 2 + (P[2][i] - c[2]) ** 2));
+  const grow = ok => { seen.fill(0); let a = 0, b = 0, l = x, u = x, t = y, d = y; for (const i of near) if (ok(i)) { seen[i] = 1; q[b++] = i; } while (a < b) { if (b > max) return null; const i = q[a++], X = i % w, Y = (i - X) / w; if (X < l) l = X; if (X > u) u = X; if (Y < t) t = Y; if (Y > d) d = Y; for (const n of [X ? i - 1 : -1, X < w - 1 ? i + 1 : -1, i - w, i + w]) if (n >= 0 && n < E.length && !seen[n] && ok(n)) { seen[n] = 1; q[b++] = n; } } return b > min ? { px: q.slice(0, b), l, r: u, t, b: d } : null; };
+  let best = null, top = 6, last = 0; const tryOne = p => { if (!p) return; p = fill(p, w); if (p.px.length > max) return; const o = open(p, w, h), v = hull(o, w); if (o.px.length / areaOf(v) < .86) return; const g = edge(v, P, w, h); if (g > top) { top = g; best = o; } };
+  for (const k of [4, 6, 8, 11, 14, 18, 23, 29, 36, 45]) { const p = grow(i => E[i] < k); if (!p) { if (last) break; continue; } if (p.px.length === last) continue; last = p.px.length; tryOne(p); } tryOne(grow(i => E[i] < D[i])); const at = y * w + x; tryOne(cs.find(p => x >= p.l && x <= p.r && y >= p.t && y <= p.b && p.px.includes(at))); return best;
+}
+/** How much the colour jumps across an outline; a low quarter value, so that a leak on one side counts. */
+function edge(q, P, w, h) {
+  const v = [], n = q.length, g = Math.max(2, Math.sqrt(areaOf(q)) * .05); for (let i = 0; i < n; i++) { const [a, b] = q[i], [c, d] = q[(i + 1) % n], l = Math.hypot(c - a, d - b), nx = (d - b) / l, ny = (a - c) / l; for (let t = 1; t < l; t += 2) { const X = a + (c - a) * t / l, Y = b + (d - b) * t / l, at = s => { const x = Math.floor(X + nx * s), y = Math.floor(Y + ny * s); return x < 0 || y < 0 || x >= w || y >= h ? -1 : y * w + x; }, o = at(g), m = at(-g); v.push(o < 0 || m < 0 ? 0 : Math.sqrt(.4 * (P[0][o] - P[0][m]) ** 2 + 1.7 * ((P[1][o] - P[1][m]) ** 2 + (P[2][o] - P[2][m]) ** 2))); } }
+  v.sort((a, b) => a - b); return v[v.length >> 2] ?? 0;
 }
 
 /** Shares -> how even. The limits follow the European Pharmacopoeia test for split tablets: a piece should be within 15 % of the average piece. */

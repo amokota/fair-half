@@ -2,4 +2,4 @@
 400 cut tablets, answered 378 (not: {'contrast': 4, 'edge': 7, 'shape': 5, 'one': 6}); share off by 0.5 points typically, nine of ten below 1.8, worst 5.3
    called uneven (>15%): 99% of 109 that are more than 18% off, 1.0% of 195 that are less than 12% off
 on its own: answered 344 of 589; share off by 0.8 points typically, nine of ten below 3.6; more than 5 points off in 6%
-after tapping both: answered 494 of 589; share off by 0.8 points typically, nine of ten below 5.8; more than 5 points off in 12%
+after tapping both: answered 548 of 589; share off by 0.8 points typically, nine of ten below 3.3; more than 5 points off in 4%
